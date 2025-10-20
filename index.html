@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Futebol - Chute na Bola</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 600px;
+            height: 400px;
+            border: 2px solid #333;
+            overflow: hidden;
+        }
+        
+        .ball {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-color: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s;
+        }
+        
+        .ball:hover {
+            transform: scale(1.1);
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 10px;
+            text-align: center;
+            width: 100%;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="ball" id="ball"></div>
+        <div class="instructions">Clique na bola para chutá-la!</div>
+    </div>
+
+    <script>
+        const ball = document.getElementById('ball');
+        const container = document.querySelector('.game-container');
+        
+        // Posição inicial da bola (centro do container)
+        let ballX = (container.offsetWidth - ball.offsetWidth) / 2;
+        let ballY = (container.offsetHeight - ball.offsetHeight) / 2;
+        
+        // Velocidade atual da bola
+        let velocityX = 0;
+        let velocityY = 0;
+        
+        // Atrito para desacelerar a bola
+        const friction = 0.97;
+        
+        // Posiciona a bola inicialmente
+        updateBallPosition();
+        
+        // Adiciona evento de clique na bola
+        ball.addEventListener('click', function(e) {
+            // Calcula a direção do chute baseada na posição do clique
+            const clickX = e.clientX - container.getBoundingClientRect().left;
+            const clickY = e.clientY - container.getBoundingClientRect().top;
+            
+            // Calcula o vetor de direção do centro da bola até o ponto de clique
+            const centerX = ballX + ball.offsetWidth / 2;
+            const centerY = ballY + ball.offsetHeight / 2;
+            
+            const dirX = clickX - centerX;
+            const dirY = clickY - centerY;
+            
+            // Normaliza o vetor e aplica força
+            const length = Math.sqrt(dirX * dirX + dirY * dirY);
+            const force = 15; // Força do chute
+            
+            velocityX = (dirX / length) * force;
+            velocityY = (dirY / length) * force;
+            
+            // Inicia a animação se não estiver rodando
+            if (!animationRunning) {
+                animationRunning = true;
+                animate();
+            }
+        });
+        
+        let animationRunning = false;
+        
+        function animate() {
+            // Aplica a velocidade à posição
+            ballX += velocityX;
+            ballY += velocityY;
+            
+            // Aplica atrito para desacelerar
+            velocityX *= friction;
+            velocityY *= friction;
+            
+            // Verifica colisão com as bordas
+            if (ballX <= 0) {
+                ballX = 0;
+                velocityX = -velocityX * 0.8; // Rebate com perda de energia
+            } else if (ballX + ball.offsetWidth >= container.offsetWidth) {
+                ballX = container.offsetWidth - ball.offsetWidth;
+                velocityX = -velocityX * 0.8;
+            }
+            
+            if (ballY <= 0) {
+                ballY = 0;
+                velocityY = -velocityY * 0.8;
+            } else if (ballY + ball.offsetHeight >= container.offsetHeight) {
+                ballY = container.offsetHeight - ball.offsetHeight;
+                velocityY = -velocityY * 0.8;
+            }
+            
+            // Atualiza a posição da bola
+            updateBallPosition();
+            
+            // Para a animação quando a velocidade for muito baixa
+            if (Math.abs(velocityX) < 0.1 && Math.abs(velocityY) < 0.1) {
+                animationRunning = false;
+            } else {
+                requestAnimationFrame(animate);
+            }
+        }
+        
+        function updateBallPosition() {
+            ball.style.left = ballX + 'px';
+            ball.style.top = ballY + 'px';
+        }
+    </script>
+</body>
+</html>
